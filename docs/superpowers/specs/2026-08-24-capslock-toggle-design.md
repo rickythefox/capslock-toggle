@@ -66,24 +66,34 @@ Toggle is get, then set the inverse. Close the connection on every path.
 src/main.c
 Makefile
 .gitignore
+tests/cli.sh
+README.md
 ```
 
-`.gitignore` ignores `bin/`.
+`.gitignore` ignores `bin/`, `.stage/`, and `.worktrees/`.
 
 ```
 make          # clang -std=c11 -Wall -Wextra -Werror
               # -framework IOKit -framework CoreFoundation
               # → bin/capslock
+make test     # argv contract against the real binary
 make install  # PREFIX=/usr/local (overrideable)
 make clean
 ```
 
+`tests/cli.sh` is a black-box runner for unknown/extra args. It does not mock IOKit.
+
 ## Verification
 
-No mocked IOKit. Proof is the real binary on this Mac:
+No mocked IOKit.
+
+Argv (automated):
+
+- Bad args print `usage: capslock [on|off|status]` to stderr and exit 1 (`make test`)
+
+Lock state (real binary on this Mac):
 
 1. `./bin/capslock status` prints `on` or `off`
 2. `./bin/capslock` flips that value
 3. Typed letters follow the new lock while Karabiner still remaps the Caps Lock key
 4. `./bin/capslock on` and `off` are idempotent
-5. Bad args print to stderr and exit 1
